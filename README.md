@@ -177,13 +177,38 @@ Invite the bot with intents enabled: **Server Members**, **Message Content**, **
 
 ## Preview
 
-> Add screenshots here (AI reply, `/profil` canvas, ticket panel, mod tools).
+Production UI from the live server / bot-test environment (French locale).
 
-| AI ping | Economy / profile | Moderation |
-|--------|-------------------|------------|
-| _TODO_ | _TODO_ | _TODO_ |
+### Economy — `/profil` canvas
+
+![`/profil` card — coins, SP, rank, level progress](docs/preview/01-profil.png)
+
+### Tickets — verification & support panels
+
+| Verification onboarding | Staff / admin tickets |
+|-------------------------|------------------------|
+| ![Ticket verification panel](docs/preview/02-ticket-verification.png) | ![Ticket support panel](docs/preview/03-ticket-support.png) |
+
+### Moderation — sanctions & modlog
+
+| `/kick` | `/ban` |
+|---------|--------|
+| ![Kick sanction embed](docs/preview/04-kick.png) | ![Ban sanction embed](docs/preview/05-ban.png) |
+
+| `/deban` | `/warn` |
+|----------|---------|
+| ![Deban embed](docs/preview/06-deban.png) | ![Warn embed](docs/preview/07-warn.png) |
+
+| `/mute` | `/modlog` |
+|---------|-----------|
+| ![Mute embed with end time](docs/preview/08-mute.png) | ![Moderation log with edit/delete actions](docs/preview/09-modlog.png) |
+
+### Economy — recurring rewards
+
+![Daily / weekly / monthly SC rewards](docs/preview/10-rewards.png)
 
 ---
+
 
 ## Status
 
