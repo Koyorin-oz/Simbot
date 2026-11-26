@@ -1,7 +1,7 @@
 {
-  "name": "carminabot",
+  "name": "simbot",
   "version": "1.0.0",
-  "description": "Bot Discord LA CARMINAUTE - economie, moderation, profil canvas",
+  "description": "SimBot — Discord bot with conversational AI, community automation, economy & moderation (production-proven at 9k+ members; archived / cost-paused)",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {
@@ -14,6 +14,8 @@
     "prisma:generate": "node node_modules/prisma/build/index.js generate",
     "prisma:migrate": "node node_modules/prisma/build/index.js migrate dev --name init"
   },
+  "keywords": ["discord", "discord.js", "bot", "ai", "groq", "llm", "moderation", "economy"],
+  "license": "MIT",
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
     "@distube/ytdl-core": "^4.16.12",

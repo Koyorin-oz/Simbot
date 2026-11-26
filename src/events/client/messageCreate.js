@@ -32,6 +32,15 @@ function truncateGeminiOut(s) {
   return `${t.slice(0, GEMINI_REPLY_MAX - 1)}…`;
 }
 
+/**
+ * Guild message handler: economy XP ticks, keyword auto-replies, and the AI ping pipeline.
+ *
+ * AI path (when the bot is @mentioned):
+ * 1. In-process + DB dedup (`IaPingDedup`)
+ * 2. Channel/role gate (`canUseIaPing`) + optional pause
+ * 3. Per-user cooldown (FinOps / anti-spam)
+ * 4. `generateGeminiPingReply` → provider fallback chain → Discord reply (no raw mentions)
+ */
 module.exports = {
   name: "messageCreate",
   async execute(client, message) {

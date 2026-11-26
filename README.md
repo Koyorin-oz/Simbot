@@ -1,155 +1,194 @@
-# sIMB OT — LA CARMINAUTE
+# SimBot
 
-Bot Discord.js v14 : économie SC / SP / LP, rangs, boutique, profil canvas, modération, tickets, jeux, etc.
+**Discord bot for conversational AI + community automation** — built and operated in production for a content-creator server of **9,000+ members** (now **10,000+**). Hosting is currently **paused / archived** to control server & LLM API costs after real-world scale.
 
----
+[![Status](https://img.shields.io/badge/status-Archived%20%2F%20Production%20Proven-orange)](#)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org/)
+[![discord.js](https://img.shields.io/badge/discord.js-v14-blue)](https://discord.js.org/)
+[![AI](https://img.shields.io/badge/AI-Groq%20LLM%20pipeline-purple)](#ai-pipeline--system-architecture)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-## Économie en bref
-
-| | Rôle |
-|---|------|
-| **SC** (Simba Coins) | Monnaie pour la **boutique** et les échanges. |
-| **SP** (Simba Points) | **Progression de rang** (Hyène → Cardinal, seuils dans `src/config.js`). |
-| **LP** (Level Points) | Remplissent la **barre de niveau** ; au palier, niveau +1 et LP repartent. Le coût en LP par niveau monte avec la formule du bot (`levelBase` × niveau^`levelExponent`). |
-
-**Boosts** (café acheté en boutique, couronne / tirelire permanentes) augmentent en % les gains de SC et/ou SP+LP selon les règles du code.
+> Portfolio project — Computer Science / AI / Cybersecurity admissions & internship applications.
 
 ---
 
-## Gains automatiques (sans commande)
+## Overview
 
-- **Messages** : si le message fait au moins **6** caractères et respecte le **cooldown (~45 s)** entre deux gains, tu reçois des montants **aléatoires** de SC, SP et LP (plages dans `src/config.js` → `economy.messageGain`, typ. SC ~35–90, SP ~20–55, LP ~24–65 par tick).
-- **Vocal** : toutes les **10 minutes** passées en vocal (hors mute/sourd), un **tick** fixe de SC / SP / LP (`economy.voiceGain` dans la config).
-- **Récompenses calendaires** : `/journalier` ou `/quotidien` (même logique : **une fois par jour**, minuit **heure de Paris**), `/hebdomadaire`, `/mensuel` — SC selon `src/config.js` → `rewards`.
+SimBot is a full-featured Discord.js v14 application that combines:
 
-**Décroissance SP** (hauts rangs, à partir de Nala) : si tu restes **sans activité** message/vocal qui donne des gains, du SP peut être retiré par paliers (grâce 24 h, puis ticks ; détails dans `economy.spDecay`).
+- a **mention-triggered conversational AI** persona (system prompt + provider failover),
+- **community tooling** (verification, tickets, suggestions, music, private voice rooms),
+- an **economy / rank progression** system,
+- and **moderation** workflows used daily by staff on a large public server.
 
----
+It was not a toy demo: it ran continuously under real traffic, rate limits, and cost pressure until the operator chose to pause infrastructure spend.
 
-## Liste des commandes slash
+### Key features (implemented in code)
 
-*Les noms sont ceux affichés dans Discord. Certaines commandes sont réservées **staff / owner** selon les rôles configurés sur le serveur.*
-
-### Économie & progression
-
-| Commande | Utilité |
-|----------|---------|
-| `/profil` | Carte profil (rang, niveau, SC, SP, etc.), membre optionnel. |
-| `/classement` | Classement paginé. |
-| `/boutique` | Boutique interactive (objets, boosts). |
-| `/inventaire` | Ton inventaire. |
-| `/transfert-sc` | Envoyer des SC à un membre. |
-| `/donner` | Sous-commandes : donner SC / SP / LP / **item** à un utilisateur. |
-| `/pret` | Prêt SC : demander, rembourser, statut. |
-| `/journalier` | Récompense journalière SC (1× / jour, Paris). |
-| `/quotidien` | Idem journalier (doublon de nom pour les habitudes). |
-| `/hebdomadaire` | Récompense hebdo SC. |
-| `/mensuel` | Récompense mensuelle SC. |
-
-### Fun & jeux
-
-| Commande | Utilité |
-|----------|---------|
-| `/blague` | Blagues (planning / révélation selon config). |
-| `/dinguerie` | Mini-jeu / thème avec IA (si activée). |
-| `/flex` | Flex avec GIF (selon rang). |
-| `/compatibilite-amoureuse` | Score entre deux membres. |
-| `/morpion` | Morpion vs un adversaire. |
-| `/puissance4` | Puissance 4 vs un adversaire. |
-
-### Modération
-
-| Commande | Utilité |
-|----------|---------|
-| `/warn` | Avertissement + raison. |
-| `/mute` | Silence temporel (durée type `10m`, `1h`). |
-| `/fin-silence` | Lever un timeout/silence. |
-| `/demute` | Retire un timeout (membre). |
-| `/expulser` | Kick. |
-| `/bannir` | Ban. |
-| `/debannir` | Déban par ID utilisateur. |
-| `/clear` | Supprimer un lot de messages. |
-| `/effacer-message` | Supprimer une plage par IDs de messages. |
-| `/salon-verrou` | Verrouiller / fermer / déverrouiller salon + rôle staff. |
-| `/profil-moderateur` | Stats modé d’un modérateur. |
-| `/sanction-lister` | Liste des sanctions d’un membre. |
-
-### Serveur, accueil, tickets, vote
-
-| Commande | Utilité |
-|----------|---------|
-| `/verification` | Flux / panneau vérification (selon config). |
-| `/verification-telephone` | Niveau de vérif téléphone : activer / désactiver / état. |
-| `/panel-infos-verif` | Déployer le panneau infos vérif. |
-| `/anniversaire` | Modal pour enregistrer ta date d’anniversaire. |
-| `/anniversaires` | Liste / gestion anniversaires (affichage). |
-| `/panel-repertoire` | Panneau répertoire. |
-| `/panel-ticket` | Panneau tickets. |
-| `/panel-deban` | Panneau demandes de deban. |
-| `/vote` | Configurer / lancer panneau de vote (salon). |
-| `/suggestion` | Suggestion (salon dédié selon logique bot). |
-| `/infos-serveur` | Infos serveur ; sous-commande rôle pour détail d’un rôle. |
-| `/message` | Envoyer un message (texte / fichier / réponse). |
-| `/citer` | Citer un message par ID. |
-| `/voc-panel` | Panneau vocal. |
-| `/bienvenue` (`dev-bienvenue`) | Test / déploiement panneau bienvenue. |
-
-### Admin économie & rôles (staff)
-
-| Commande | Utilité |
-|----------|---------|
-| `/admin-give` | Ajouter SC (`money`), SP ou LP à un membre. |
-| `/admin-remove` | Retirer SC (`money`), SP ou LP. |
-| `/adminargent` | Ajouter SC (membre / rôle / serveur), définir solde, reset. |
-| `/give-away` | Créer un giveaway (modes, rôle, salon). |
-| `/pause-economie` | Mettre l’économie en pause (confirmation). |
-| `/resume-economie` | Reprendre l’économie. |
-| `/admin-reset-recompenses` | Reset périodes de récompenses (quotidien / hebdo / mensuel / tout). |
-| `/admin-reset-saison` | Reset de saison (confirm). |
-| `/admin-add-role` | Ajouter un rôle à un membre. |
-| `/admin-remove-role` | Retirer un rôle. |
-| `/admin-role-masse` | Ajouter / retirer un rôle selon un rôle condition. |
-| `/admin-rank-roles-create` | Créer les rôles de rang. |
-| `/admin-rank-roles-remove` | Retirer les rôles de rang. |
-| `/adminanniversaire` | Définir / supprimer l’anniversaire d’un membre. |
-
-### Bot, déploiement, maintenance (owner / dev)
-
-| Commande | Utilité |
-|----------|---------|
-| `/setup` | Setup salons / suppression avec confirm. |
-| `/setup-salons` | Création / réinit pack de salons. |
-| `/deployer-vrai-ids` | Appliquer les IDs « prod » depuis `realServerIds`. |
-| `/dev-deployer` | Déploiement de panneaux (commande admin déploiement). |
-| `/dev-comptage-membre-deployer` | Déployer compteur de membres. |
-| `/dev-settings` | Voir l’état des modules (`view`). |
-| `/ia-prompt` | Voir / définir / reset le prompt Groq. |
-| `/pause-ia` | Pause / reprendre / restart IA (`dinguerie`, etc.). |
-| `/mode-maj` | Mode maintenance : activer / désactiver / statut. |
-| `/desactiver` | Désactiver le bot (selon logique). |
-| `/arreter-simbot` | Arrêt contrôlé (confirm). |
-| `/restart-simbot` | Redémarrage SimBot. |
-| `/admin-restart` | Redémarrage filtré (process). |
-| `/admin-stop` | Stop filtré (process). |
-
-*Les fichiers `give-sc` / `give-sp` / `give-lp` et `remove-sc` / `remove-sp` / `remove-lp` sont **désactivés** dans le handler : utiliser `/admin-give` et `/admin-remove`.*
+| Area | What exists |
+|------|-------------|
+| **Conversational AI** | `@SimBot` ping replies, `/dinguerie`, Groq multi-model fallback, optional Gemini/OpenAI, tone modes (`/ia-mode`), pause (`/pause-ia`) |
+| **AI safety & FinOps** | Per-user cooldowns, channel/role gates, silent deny outside allowed channels, mention sanitization, token budgets, multi-instance dedup (`IaPingDedup`) |
+| **Moderation** | Warn / mute / kick / ban (optional public announce), sanctions list, channel lock, moderator profiles |
+| **Onboarding** | Welcome verification flow (role grant/remove), ticket panels |
+| **Economy** | SC / SP / LP, ranks, shop, inventory, daily/weekly/monthly rewards, loans, leaderboards, canvas profile cards |
+| **Community** | Suggestions voting, giveaways, YouTube/TikTok notify hooks, repertoire panels, private voice rooms |
+| **Music** | Voice playback stack (`@discordjs/voice`, play-dl / ytdl, optional Spotify API) |
 
 ---
 
-## Installation (développeur)
+## AI pipeline & system architecture
 
-1. Copier `.env.example` → `.env` et remplir les variables.  
-2. `npm install`  
-3. `npx prisma generate` puis `npx prisma migrate dev --name init`  
-4. `npm run deploy:commands`  
-5. `npm start`
+### Tech stack
 
-Prix, boosts, seuils de rang, cooldowns : **`src/config.js`**.  
-Arborescence utile : `src/commands/*`, `src/services/economyService.js`, `src/events/client/*`, `prisma/schema.prisma`.
+| Layer | Choice |
+|-------|--------|
+| Runtime | Node.js (CommonJS) |
+| Discord API | `discord.js` v14 (Gateway intents + slash commands) |
+| LLM (default) | [Groq](https://console.groq.com) OpenAI-compatible API — `openai/gpt-oss-20b` → `openai/gpt-oss-120b` → Qwen fallbacks |
+| Optional LLMs | Google Gemini / OpenAI.com (env-driven) |
+| Persistence | Prisma + SQLite (`User`, punishments, tickets, `IaPingDedup`, bot settings, …) |
+| Media / canvas | `@napi-rs/canvas` for profile & welcome cards |
+
+### Request sequence (AI ping)
+
+```mermaid
+sequenceDiagram
+  participant U as Discord user
+  participant D as Discord Gateway
+  participant B as SimBot (messageCreate)
+  participant A as Access + Cooldown
+  participant P as Provider chain
+  participant L as Groq / LLM API
+  participant DB as SQLite (Prisma)
+
+  U->>D: @SimBot + message
+  D->>B: MESSAGE_CREATE
+  B->>DB: claim IaPingDedup slot
+  B->>A: channel / role / pause check
+  alt denied
+    A-->>B: silent no-op
+  else allowed
+    A->>A: per-user cooldown?
+    B->>B: build system prompt + user turn
+    B->>P: runAiUserTurn()
+    loop providers & model fallbacks
+      P->>L: chat.completions (async fetch)
+      L-->>P: text or error
+    end
+    B->>B: sanitize @everyone / mention tokens
+    B->>D: reply (allowedMentions empty)
+  end
+```
+
+**Note on “memory”:** SimBot uses a **rich system prompt + single-turn user message** (plus tone nudges and optional guild emoji appendix). It does **not** persist multi-turn chat transcripts. Dedup / tone settings are what live in the database—not a conversation history store.
 
 ---
 
-## Notes
+## Engineering & cost-optimization lessons
 
-- ModLog et actions modération peuvent logger dans le salon configuré.  
-- Discord ne permet plus de masquer les slash par API : réglages serveur → Intégrations → bot → Commandes.
+### 1. Latency & non-blocking AI I/O
+
+LLM calls use `fetch` inside `async` handlers. The Discord client keeps pumping Gateway events while a reply is in flight; `sendTyping()` gives UX feedback. Truncation / empty-completion heuristics retry with a higher token budget once before failing over to the next model.
+
+### 2. Spam control & FinOps (why hosting was paused)
+
+At ~9k members, unconstrained AI pings burn rate limits and money. SimBot enforces:
+
+- **dedicated AI channels** (+ staff channel with role gate),
+- **per-user cooldowns** (default ~8s, env-tunable),
+- **token caps** on ping replies,
+- **provider failover** so a dead/expensive model does not take the whole feature down.
+
+The project was **intentionally archived** once API + host costs outweighed the benefit of keeping 24/7 inference online for a large public audience.
+
+### 3. Safety in a public multi-thousand-user environment
+
+- System prompt + hard appendix forbid Discord mass-pings; output is **post-sanitized**.
+- Prompt-extraction / model-disclosure paths are restricted.
+- Staff can `/pause-ia` instantly.
+- Secrets stay in `.env` (never committed); owner bypass IDs are env-only.
+
+---
+
+## Project structure
+
+```text
+simbot/
+├── src/
+│   ├── ai/                 # Façade re-exporting the LLM + access modules
+│   ├── commands/           # Slash commands (economy / fun / moderation / utility)
+│   ├── events/             # Gateway listeners (messageCreate, ready, bans, …)
+│   ├── handlers/           # Command & event loaders
+│   ├── interactions/       # Button / select / modal routers
+│   ├── services/           # Domain logic (AI, economy, tickets, music, …)
+│   ├── utils/              # Shared helpers, panels, logging
+│   ├── data/               # Prompts, static JSON, ID references
+│   ├── config.js           # Tunables + production channel/role defaults
+│   ├── deploy-commands.js  # Register slash commands with Discord
+│   └── index.js            # Bot entrypoint
+├── prisma/                 # Schema + migrations (SQLite)
+├── assets/                 # Fonts, banners, welcome art
+├── scripts/                # Ops helpers (ship, flex reset, …)
+├── .env.example            # Documented env template
+└── package.json
+```
+
+Host entry aliases (`index.js` / `bot.js` → `load-app.js`) exist for panels that expect a root `index.js`.
+
+---
+
+## Local quickstart
+
+### Prerequisites
+
+- Node.js **18+**
+- A Discord application + bot token ([Developer Portal](https://discord.com/developers/applications))
+- A Groq API key ([console.groq.com](https://console.groq.com/keys)) — or another provider if you change `IA_PROVIDER_ORDER`
+
+### Setup
+
+```bash
+git clone <your-fork-url> SimBot
+cd SimBot
+npm install
+cp .env.example .env
+# Edit .env → DISCORD_TOKEN, DISCORD_CLIENT_ID, GROQ_API_KEY, GUILD_ID
+npm run deploy:commands
+npm start
+```
+
+Optional: `npm run dev` for `--watch` reloads (run migrations once via `npm start` or `npm run prisma:migrate`).
+
+### Minimal `.env`
+
+```env
+DISCORD_TOKEN=
+DISCORD_CLIENT_ID=
+GUILD_ID=
+DATABASE_URL="file:./dev.db"
+IA_PROVIDER_ORDER=groq-gpt,groq-llama
+GROQ_API_KEY=
+```
+
+Invite the bot with intents enabled: **Server Members**, **Message Content**, **presence** as needed for your features.
+
+---
+
+## Preview
+
+> Add screenshots here (AI reply, `/profil` canvas, ticket panel, mod tools).
+
+| AI ping | Economy / profile | Moderation |
+|--------|-------------------|------------|
+| _TODO_ | _TODO_ | _TODO_ |
+
+---
+
+## Status
+
+**Archived / cost-paused.** The codebase is kept as a portfolio artifact of a production Discord + LLM system operated at multi-thousand-member scale. Contributions and forks for learning are welcome under the MIT license.
+
+## License
+
+[MIT](LICENSE)

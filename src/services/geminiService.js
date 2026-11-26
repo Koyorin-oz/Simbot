@@ -1086,9 +1086,14 @@ async function runProviderModels(provider, system, userPart, maxTok, opts = {}) 
 }
 
 /**
- * @param {string} userPart
+ * Core LLM turn: load system prompt → walk `IA_PROVIDER_ORDER` → return sanitized text.
+ * Single-turn only (no persistent chat memory). Async `fetch` so the Discord event loop stays free.
+ *
+ * @param {string} userPart User-facing instruction / message for this turn
  * @param {number} [maxOutputTokensOverride]
- * @param {{ guild?: import("discord.js").Guild | null }} [opts]
+ * @param {{ guild?: import("discord.js").Guild | null, pingMode?: boolean }} [opts]
+ * @returns {Promise<{ text: string, provider: string, model: string }>}
+ * @throws {{ code: "ALL_PROVIDERS_FAILED", failures: Array }} when every provider/model fails
  */
 async function runAiUserTurn(userPart, maxOutputTokensOverride, opts = {}) {
   const maxTok = Number(
@@ -1150,8 +1155,8 @@ async function runAiUserTurn(userPart, maxOutputTokensOverride, opts = {}) {
   throw err;
 }
 
-/** Seul cet utilisateur peut demander « sur quel modèle tu es » et obtenir la réponse factuelle. */
-const IA_MODEL_DISCLOSURE_USER_ID = String(process.env.IA_MODEL_DISCLOSURE_USER_ID || "1278372257483456603").trim();
+/** Optional: only this user ID may ask “which model are you?” and get a factual answer. Set via `.env`. */
+const IA_MODEL_DISCLOSURE_USER_ID = String(process.env.IA_MODEL_DISCLOSURE_USER_ID || "").trim();
 
 /**
  * @param {string} msg
@@ -1440,11 +1445,12 @@ function formatIaPingErrorForUser(err, opts = {}) {
 }
 
 /**
- * Réponse à un ping avec message utilisateur (jusqu’à ~2000 car. du message nettoyé).
- * @param {string} strippedMessage Texte sans mention du bot (peut être vide)
+ * Build a Discord @mention AI reply: length policy, tone nudge, then {@link runAiUserTurn}.
+ * @param {string} strippedMessage User text without the bot mention (may be empty)
  * @param {import("discord.js").Guild|null} [guild]
- * @param {import("@prisma/client").PrismaClient | null} [prisma] Pour le ton (/ia-mode)
- * @param {string|null} [authorId] Pour la divulgation modèle (utilisateur autorisé uniquement)
+ * @param {import("@prisma/client").PrismaClient | null} [prisma] Tone from `/ia-mode` (`BotRuntimeSettings.iaPingTone`)
+ * @param {string|null} [authorId] Restricted model-disclosure path
+ * @returns {Promise<string>} Sanitized reply text ready for Discord
  */
 async function generateGeminiPingReply(strippedMessage = "", guild = null, prisma = null, authorId = null) {
   const msg = String(strippedMessage || "").trim().slice(0, 2000);

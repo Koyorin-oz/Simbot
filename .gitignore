@@ -1,7 +1,36 @@
+# Dependencies
 node_modules/
+
+# Secrets & local env
 .env
+.env.local
+.env.*.local
+!.env.example
+
+# Databases & Prisma local artifacts
 prisma/dev.db
 prisma/dev.db-journal
-src/data/blagueCooldown.json
+prisma/*.db
+prisma/*.db-journal
+
+# Logs & local dumps
+*.log
+logs/
+_last_conv*.txt
+DEPLOIER-CE-DOSSIER.txt
+
+# Runtime / host progress files
+src/data/blagueAudience.json
 src/data/dm-all-progress/*.json
 src/data/dm-progress/*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Cursor / local agent noise
+.cursor/
+agent-transcripts/

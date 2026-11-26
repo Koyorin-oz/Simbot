@@ -4,8 +4,8 @@ const { PermissionFlagsBits } = require("discord.js");
 const DEFAULT_ADMIN_DEV_COMMAND_ROLE_ID = "739948639300092055";
 /** Rôles : commandes **modération** (visibilité + exécution côté bot) + `/give-away`. */
 const DEFAULT_MODERATION_COMMAND_ROLE_IDS = ["736488084929118298", "1125117876370669608"];
-/** Bypass runtime : meme acces que si la personne avait admin + roles staff (sans les avoir sur Discord). */
-const DEFAULT_COMMAND_OWNER_USER_IDS = ["965984018216665099", "1278372257483456603"];
+/** No hardcoded owner IDs — set `COMMAND_OWNER_USER_IDS` / `COMMAND_OWNER_USER_ID` in `.env`. */
+const DEFAULT_COMMAND_OWNER_USER_IDS = [];
 
 function parseSnowflakeList(raw) {
   return String(raw || "")
@@ -15,10 +15,10 @@ function parseSnowflakeList(raw) {
 }
 
 /**
- * Ensemble des user IDs bypass.
- * - `COMMAND_OWNER_USER_IDS` (virgules) : liste **exclusive** si definie.
- * - Sinon `COMMAND_OWNER_USER_ID` : **un seul** ID (comportement historique).
- * - Sinon : {@link DEFAULT_COMMAND_OWNER_USER_IDS}
+ * Owner bypass user IDs (runtime admin-equivalent for slash ACL).
+ * - `COMMAND_OWNER_USER_IDS` (comma-separated) if set
+ * - else `COMMAND_OWNER_USER_ID` (single)
+ * - else empty (no personal bypass)
  */
 function getCommandOwnerBypassUserIdSet() {
   const multi = String(process.env.COMMAND_OWNER_USER_IDS || "").trim();

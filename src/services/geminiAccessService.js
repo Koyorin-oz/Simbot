@@ -1,11 +1,15 @@
 /**
- * Cooldown / salons pour le **ping IA** (Groq). `/dinguerie` : voir `iaManageAccess`.
+ * Access control + per-user cooldowns for **@SimBot AI pings**.
+ * Slash `/dinguerie` uses `iaManageAccess` instead.
  *
- * Variables (préférer `GROQ_PING_*` ; `GEMINI_PING_*` = alias historique) :
- * - salon membre : tout le monde ;
- * - salon staff : uniquement le rôle staff (`GROQ_PING_ROLE_ELSEWHERE`), **sans cooldown** ;
- * - **Administrateurs Discord** : ping dans **n’importe quel** salon (avec cooldown sauf staff+salon staff ci-dessus).
- * Hors de ces cas : **aucune réponse** (pas de message d’erreur).
+ * Policy (env overrides with `GROQ_PING_*`; `GEMINI_PING_*` aliases still work):
+ * - dedicated member channel → anyone
+ * - staff AI channel → staff role only, **no cooldown**
+ * - Discord Administrators → any channel (cooldown unless staff+staff channel)
+ * - otherwise → silent deny (no error message, avoids spam)
+ *
+ * Also provides multi-instance dedup via Prisma `IaPingDedup` so two bot processes
+ * sharing one SQLite DB do not double-answer the same Discord message.
  */
 const { PermissionFlagsBits } = require("discord.js");
 
